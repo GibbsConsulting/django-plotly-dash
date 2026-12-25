@@ -32,5 +32,4 @@ from .dash_wrapper import DjangoDash
 
 # Monkeypatching
 
-import django_plotly_dash._callback
 import django_plotly_dash._patches
