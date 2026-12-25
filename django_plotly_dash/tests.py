@@ -32,6 +32,7 @@ from unittest.mock import patch
 
 import pytest
 # pylint: disable=bare-except
+from dash import ALL, Dash, html
 from dash.dependencies import Input, State, Output
 from django.urls import reverse
 
@@ -677,6 +678,25 @@ def test_external_scripts_stylesheets(client):
     assert "https://www.google-analytics.com/analytics.js" in kwargs["scripts"]
     assert "https://cdn.polyfill.io/v2/polyfill.min.js" in kwargs["scripts"]
     assert "https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.10/lodash.core.js" in kwargs["scripts"]
+
+def test_standalone_dash_callback():
+    'Importing DjangoDash should leave standalone Dash callbacks unchanged'
+    app = Dash(__name__)
+    app.layout = html.Div(id="result")
+    app.server.testing = True
+
+    @app.callback(Output("result", "children"), Input({"index": ALL}, "value"))
+    def display_values(values):
+        return ", ".join(values)
+
+    response = app.server.test_client().post("/_dash-update-component", json={
+        "output": "result.children",
+        "outputs": {"id": "result", "property": "children"},
+        "inputs": [[{"id": {"index": 0}, "property": "value", "value": "NYC"},
+                    {"id": {"index": 1}, "property": "value", "value": "MTL"}]],
+    })
+    assert response.get_json()["response"]["result"]["children"] == "NYC, MTL"
+
 
 def test_callback_decorator():
     inputs = [Input("one", "value"),

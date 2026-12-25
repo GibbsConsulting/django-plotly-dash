@@ -1,8 +1,4 @@
-#
-# Monkey patching of register_callback
-#
-
-import dash._callback
+"""Callback registration for DjangoDash's expanded arguments."""
 
 from dash._callback import (handle_grouped_callback_args,
                             insert_callback,
@@ -130,6 +126,3 @@ def register_callback(
         return func
 
     return wrap_func
-
-
-dash._callback.register_callback = register_callback

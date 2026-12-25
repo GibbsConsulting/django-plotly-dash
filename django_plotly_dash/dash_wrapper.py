@@ -37,6 +37,7 @@ from django.urls import reverse
 from django.utils.text import slugify
 from flask import Flask
 
+from ._callback import register_callback
 from .app_name import app_name, main_view_label
 from .middleware import EmbeddedHolder
 from .util import serve_locally as serve_locally_setting
@@ -610,10 +611,12 @@ class WrappedDash(Dash):
         else:
             fixed_outputs = self._fix_callback_item(output)
 
-        return super().callback(fixed_outputs,
-                                [self._fix_callback_item(x) for x in inputs],
-                                [self._fix_callback_item(x) for x in state],
-                                prevent_initial_call=prevent_initial_call)
+        return register_callback(self._callback_list, self.callback_map,
+                                 self.config.prevent_initial_callbacks,
+                                 fixed_outputs,
+                                 [self._fix_callback_item(x) for x in inputs],
+                                 [self._fix_callback_item(x) for x in state],
+                                 prevent_initial_call=prevent_initial_call)
 
     def clientside_callback(self, clientside_function, output, inputs, state, prevent_initial_call): # pylint: disable=dangerous-default-value
         'Invoke callback, adjusting variable names as needed'
